@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: sneakflip
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: sneakflip-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /data/sneakflip.db
+      - key: FORCE_HTTPS
+        value: "true"

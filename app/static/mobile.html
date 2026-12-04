@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Scanner un vêtement et son étiquette pour estimer le prix de revente.">
+<title>SNEAKFLIP — Scanner</title>
+<link rel="stylesheet" href="/static/mobile.css">
+</head>
+<body>
+<div class="app">
+<header class="bar">
+  <a class="brand" href="/">SNEAK<span>FLIP</span></a>
+  <button type="button" class="ghost" id="token-btn">Jeton</button>
+</header>
+
+<main>
+<section id="screen-scan">
+  <p class="kicker">SCAN MOBILE</p>
+  <h1>Vêtement + étiquette.</h1>
+  <p class="lead">Prends les deux photos, indique la marque écrite sur l’étiquette, et le prix de revente s’affiche.</p>
+
+  <div class="shots">
+    <label class="shot" id="shot-garment">
+      <input id="garment" type="file" accept="image/*" capture="environment">
+      <img id="garment-preview" alt="" hidden>
+      <span class="shot-label"><b>Vêtement</b><small>Photo de la pièce</small></span>
+    </label>
+    <label class="shot" id="shot-label">
+      <input id="label" type="file" accept="image/*" capture="environment">
+      <img id="label-preview" alt="" hidden>
+      <span class="shot-label"><b>Étiquette</b><small>Marque, taille, composition</small></span>
+    </label>
+  </div>
+  <p id="pair-status" class="pair-status">Ajoute la photo du vêtement et celle de l’étiquette.</p>
+
+  <article class="price-card" id="price-card">
+    <small>PRIX DE REVENTE ESTIMÉ</small>
+    <strong id="price-mid">—</strong>
+    <p id="price-range">La fourchette apparaît dès que la pièce et l’étiquette sont renseignées.</p>
+    <p id="price-basis"></p>
+    <p id="price-profit" hidden></p>
+  </article>
+
+  <form id="scan-form">
+    <label>Marque sur l’étiquette
+      <input id="brand" name="brand" list="brands" placeholder="Nike, Zara, Levi's…" autocomplete="off" enterkeyhint="next">
+    </label>
+    <datalist id="brands">
+      <option value="Nike"><option value="Adidas"><option value="Jordan"><option value="New Balance">
+      <option value="Zara"><option value="H&M"><option value="Uniqlo"><option value="Levi's">
+      <option value="The North Face"><option value="Carhartt"><option value="Stone Island">
+      <option value="Ralph Lauren"><option value="Lacoste"><option value="Tommy Hilfiger">
+      <option value="Moncler"><option value="Gucci"><option value="Louis Vuitton">
+    </datalist>
+
+    <label>Catégorie
+      <select id="category" name="category">
+        <option value="">Choisir</option>
+        <option value="t-shirt">T-shirt</option>
+        <option value="sweat">Sweat</option>
+        <option value="hoodie">Hoodie</option>
+        <option value="polo">Polo</option>
+        <option value="chemise">Chemise</option>
+        <option value="pull">Pull</option>
+        <option value="jean">Jean</option>
+        <option value="pantalon">Pantalon</option>
+        <option value="jogging">Jogging</option>
+        <option value="short">Short</option>
+        <option value="jupe">Jupe</option>
+        <option value="robe">Robe</option>
+        <option value="veste">Veste</option>
+        <option value="manteau">Manteau</option>
+        <option value="doudoune">Doudoune</option>
+        <option value="sneakers">Sneakers</option>
+        <option value="chaussures">Chaussures</option>
+        <option value="bottes">Bottes</option>
+        <option value="sac">Sac</option>
+        <option value="casquette">Casquette</option>
+        <option value="accessoire">Accessoire</option>
+      </select>
+    </label>
+
+    <div class="chips" id="chips">
+      <button type="button" data-category="t-shirt">T-shirt</button>
+      <button type="button" data-category="sweat">Sweat</button>
+      <button type="button" data-category="jean">Jean</button>
+      <button type="button" data-category="veste">Veste</button>
+      <button type="button" data-category="sneakers">Sneakers</button>
+      <button type="button" data-category="robe">Robe</button>
+      <button type="button" data-category="sac">Sac</button>
+    </div>
+
+    <fieldset>
+      <legend>État</legend>
+      <div class="chips" id="conditions">
+        <button type="button" data-condition="neuf">Neuf étiqueté</button>
+        <button type="button" data-condition="tres-bon">Très bon</button>
+        <button type="button" data-condition="bon" class="on">Bon</button>
+        <button type="button" data-condition="correct">Correct</button>
+        <button type="button" data-condition="use">Usé</button>
+      </div>
+    </fieldset>
+
+    <div class="split">
+      <label>Taille
+        <input id="size" name="size" placeholder="M, 38, 42" autocomplete="off">
+      </label>
+      <label>Prix d’achat (€)
+        <input id="buy" name="buy" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+      </label>
+    </div>
+
+    <label>Texte de l’étiquette
+      <textarea id="label-text" name="label_text" rows="3" placeholder="Marque, taille, matière, référence… Ce texte affine l’estimation."></textarea>
+    </label>
+    <label>Nom de la pièce <span>(facultatif)</span>
+      <input id="title" name="title" placeholder="Hoodie noir Nike" autocomplete="off">
+    </label>
+
+    <button class="save" id="save-btn" type="submit">Enregistrer dans l’historique</button>
+    <p id="save-status" class="save-status" role="status"></p>
+    <p class="fine">Estimation indicative selon la catégorie, la marque et l’état. Ce n’est pas un prix relevé sur Vinted ou une autre plateforme.</p>
+  </form>
+</section>
+
+<section id="screen-history" hidden>
+  <p class="kicker">HISTORIQUE</p>
+  <h1>Objets scannés.</h1>
+  <input id="history-search" type="search" placeholder="Rechercher une marque, une pièce…" aria-label="Rechercher dans l’historique">
+  <div id="history-list" class="history-list"></div>
+</section>
+
+<section id="screen-detail" hidden>
+  <button type="button" class="back" id="detail-back">← Historique</button>
+  <h1 id="detail-title"></h1>
+  <p class="detail-price" id="detail-price"></p>
+  <p class="detail-meta" id="detail-meta"></p>
+  <div class="detail-photos">
+    <figure><img id="detail-garment" alt="Photo du vêtement"><figcaption>Vêtement</figcaption></figure>
+    <figure><img id="detail-label" alt="Photo de l’étiquette"><figcaption>Étiquette</figcaption></figure>
+  </div>
+  <p id="detail-label-text" class="detail-note"></p>
+  <button type="button" class="danger" id="detail-delete">Supprimer ce scan</button>
+</section>
+</main>
+
+<nav class="tabs">
+  <button type="button" id="tab-scan" class="on">Scanner</button>
+  <button type="button" id="tab-history">Historique <span id="history-count"></span></button>
+</nav>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-card">
+    <h2>Jeton d’enregistrement</h2>
+    <p>Le même <code>ADMIN_TOKEN</code> que pour les imports. Il reste sur cet appareil et sert à enregistrer l’historique.</p>
+    <input id="token-input" type="password" autocomplete="off" placeholder="ADMIN_TOKEN">
+    <div class="sheet-actions">
+      <button type="button" class="ghost" id="token-cancel">Fermer</button>
+      <button type="button" class="save" id="token-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<script src="/static/mobile.js"></script>
+</body>
+</html>

@@ -4,14 +4,14 @@ services:
     runtime: docker
     plan: starter
     healthCheckPath: /health
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATA_DIR
+        value: /data
+      - key: FORCE_HTTPS
+        value: "true"
     disk:
       name: sneakflip-data
       mountPath: /data
       sizeGB: 1
-    envVars:
-      - key: ADMIN_TOKEN
-        generateValue: true
-      - key: DATABASE_PATH
-        value: /data/sneakflip.db
-      - key: FORCE_HTTPS
-        value: "true"
